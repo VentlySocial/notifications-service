@@ -1,0 +1,19 @@
+meta {
+  name: Send verification code
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{BASE_URL}}send-verification-code
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{SYSTEM_JWT_TOKEN))
+}
+
+body:json {
+  {"phoneNumber": "", "code": ""}
+}
