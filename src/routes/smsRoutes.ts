@@ -5,6 +5,6 @@ import { authenticate } from '../middlewares/auth';
 
 const router = express.Router();
 
-router.post('/send-verification-code', authenticate, internalAuth, sendCode);
+router.post('/internal/send-verification-code', authenticate, internalAuth, sendCode);
 
 export default router;
