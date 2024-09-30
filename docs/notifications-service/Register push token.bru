@@ -1,0 +1,19 @@
+meta {
+  name: Register push token
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{BASE_URL}}push/register
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{JWT_TOKEN}}
+}
+
+body:json {
+  {"platformId": 1, "token": ""}
+}
