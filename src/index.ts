@@ -1,9 +1,10 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import smsRoutes from './routes/smsRoutes';
+import smsRoutes from './routes/internal/smsRoutes';
 import bodyParser from 'body-parser';
 import pushNotificationRegistrationRoutes from './routes/pushNotificationRegistrationRoutes';
-
+import notificationsRoutes from './routes/internal/notificationsRoutes';
+import internalNotificationsRoutes from './routes/internal/notificationsRoutes';
 const app = express();
 app.use(bodyParser.json());
 
@@ -15,6 +16,8 @@ app.use(express.json());
 
 app.use(smsRoutes);
 app.use(pushNotificationRegistrationRoutes);
+app.use(notificationsRoutes);
+app.use(internalNotificationsRoutes);
 
 app.listen(port, () => {
   console.log(`Server is running on port ${port}`);

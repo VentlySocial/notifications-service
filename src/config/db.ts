@@ -5,8 +5,12 @@ let sequelize: Sequelize;
 
 if (process.env.env === 'local') {
   sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: './database.sqlite'
+    dialect: "mysql",
+    host: 'localhost',
+    port: 3306,
+    username: 'root',
+    password: 'root',
+    database: 'notifications-service'
   });
 
   sequelize.sync();
