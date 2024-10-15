@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 import smsRoutes from './routes/internal/smsRoutes';
 import bodyParser from 'body-parser';
 import pushNotificationRegistrationRoutes from './routes/pushNotificationRegistrationRoutes';
-import notificationsRoutes from './routes/internal/notificationsRoutes';
+import notificationsRoutes from './routes/notificationRoutes';
 import internalNotificationsRoutes from './routes/internal/notificationsRoutes';
 const app = express();
 app.use(bodyParser.json());
