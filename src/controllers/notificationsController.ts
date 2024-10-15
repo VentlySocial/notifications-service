@@ -23,3 +23,25 @@ export const getNotifications = async (req: AuthenticatedRequest, res: Response)
     res.status(500).json({ success: false, message: 'Failed to fetch notifications' });
   }
 };
+
+export const deleteNotification = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.uuid;
+    const notificationId = req.params.notificationId;
+
+
+
+    const doesNotificationBelongToUser = await notificationsService.doesNotificationBelongToUser(notificationId, userId!);
+
+    if (!doesNotificationBelongToUser) {
+      return res.status(403).json({ success: false, message: 'Notification does not belong to user' });
+    }
+
+    await notificationsService.deleteNotification(notificationId);
+
+    res.status(200).json({ success: true, message: 'Notification deleted' });
+  } catch (error) {
+    console.error('Error deleting notification:', error);
+    res.status(500).json({ success: false, message: 'Failed to delete notification' });
+  }
+};

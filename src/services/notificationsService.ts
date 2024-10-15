@@ -42,6 +42,18 @@ export class NotificationsService {
         await notification.destroy();
     }
 
+    async doesNotificationBelongToUser(notificationId: string, userId: string) {
+        const notification = await Notification.findOne({
+            where: { uuid: notificationId },
+        });
+
+        if (!notification) {
+            return false;
+        }
+
+        return notification.userId === userId;
+    }
+
     async createNotification(
         userId: string,
         message: string,

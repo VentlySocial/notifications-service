@@ -4,7 +4,7 @@ import sequelize from '../config/db';
 export class Notification extends Model {
     public id!: number;
     public uuid!: string;
-    public userId!: number;
+    public userId!: string;
     public message!: string;
     public notificationTimestamp!: Date;
     public actionTypeId?: number;
