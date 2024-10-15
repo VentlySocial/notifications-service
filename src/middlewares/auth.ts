@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/user';
 import config from '../config/config';
-import usersService from '../services/userService';
+import userService from '../services/userService';
 
 
 export interface AuthenticatedRequest extends Request {
@@ -33,7 +33,7 @@ export const authenticate = async (req: AuthenticatedRequest, res: Response, nex
       req.is_system = false;
 
 
-      const user = await usersService.getUser(userId);
+      const user = await userService.getUser(userId);
 
       if (!user) {
         throw new Error();
