@@ -47,7 +47,7 @@ jobs:
         # Build a docker container and
         # push it to ECR so that it can
         # be deployed to ECS.
-        docker build -f ./Dockerfile.dev -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+        docker build -f ./Dockerfile.dev --build-arg AWS_CODEARTIFACT_ACCESS_KEY_ID=${{ secrets.AWS_CODEARTIFACT_ACCESS_KEY }} --build-arg AWS_CODEARTIFACT_SECRET_ACCESS_KEY=${{ secrets.AWS_CODEARTIFACT_SECRET_KEY }} --build-arg AWS_DEFAULT_REGION=us-west-2 -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
         docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
         echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
 
