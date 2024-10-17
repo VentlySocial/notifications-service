@@ -1,20 +1,16 @@
 import { SendMessageCommand } from "@aws-sdk/client-sqs";
 import { SQSClient } from "@aws-sdk/client-sqs";
-import { MockLocalStorage, NotificationService, VentlyClient, VentlyEnvironments, VentlyPlatforms } from "vently-client";
 import config from "../config/config";
 import { EventCreatedNotification, NotificationQueueEntryTypes, VentlyNotificationActionType } from "../models/notificationQueueEntry";
 import { NotificationQueueEntry } from "../models/notificationQueueEntry";
 import { NewRsvpRequestNotification, RsvpRequestResponseNotification } from "../models/notificationQueueEntry";
 import notificationsService from "./notificationsService";
 import userService from "./userService";
-
+import { getEvent, getEventFollowers } from "./eventsService";
+import { getOrganizationFollowers } from "./organizationService";
 export class NotificationQueueService {
 
     private sqsClient = new SQSClient({ region: config.awsRegion });
-
-    constructor() {
-        VentlyClient.initialize(VentlyPlatforms.ServerBackend, VentlyEnvironments.Development, new MockLocalStorage());
-    }
 
     async processNotification(notification: NotificationQueueEntry) {
         switch (notification.type) {
@@ -28,7 +24,7 @@ export class NotificationQueueService {
     }
 
     async processNewRsvpRequestNotification(notification: NewRsvpRequestNotification) {
-        const event = await VentlyClient.Events.getEvent(notification.eventId);
+        const event = await getEvent(notification.eventId)
         if (!event) {
             console.error(`Event ${notification.eventId} not found`);
             return;
@@ -46,7 +42,7 @@ export class NotificationQueueService {
         const sent = [];
 
         if (notification.creatorUserId) {
-            const followers = await VentlyClient.Users.getFollowers(notification.creatorUserId);
+            const followers = await userService.getUserFollowers(notification.creatorUserId);
             if (followers) {
                 for (const follower of followers) {
                     notificationsService.createNotification(follower.uuid, `Someone you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.creatorUserId, notification.eventId);
@@ -56,7 +52,7 @@ export class NotificationQueueService {
         }
 
         if (notification.creatorOrganizationId) {
-            const followers = await VentlyClient.Organizations.getOrganizationFollowers(notification.creatorOrganizationId);
+            const followers = await getOrganizationFollowers(notification.creatorOrganizationId);
             if (followers) {
                 for (const follower of followers) {
                     if (!sent.includes(follower.uuid)) {
