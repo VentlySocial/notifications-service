@@ -97,6 +97,15 @@ class UserService {
             users.map(user => { this.userCache.set(user.uuid, user); });
         }
     }
+
+    async getUserFollowers(uuid: string): Promise<User[]> {
+        const response = await axios.get(`${services.userDataServiceUrl}/users/${uuid}/followers`, {
+            headers: {
+                Authorization: `Bearer ` + systemAuthToken
+            }
+        });
+        return response.data;
+    }
 }
 
 const userService = new UserService();

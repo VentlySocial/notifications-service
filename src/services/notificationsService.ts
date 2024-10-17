@@ -1,5 +1,6 @@
 import LastReadNotification from '../models/lastReadNotification';
 import Notification from '../models/notification';
+import { VentlyNotificationActionType } from '../models/notificationQueueEntry';
 import { transformNotification } from '../models/notificationResponse';
 export class NotificationsService {
     async getNotifications(userId: string, limit: number, offset: number) {
@@ -57,7 +58,7 @@ export class NotificationsService {
     async createNotification(
         userId: string,
         message: string,
-        actionTypeId?: number,
+        actionTypeId?: VentlyNotificationActionType,
         actionEntityId?: string,
         secondaryActionEntityId?: string
     ) {

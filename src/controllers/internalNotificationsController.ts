@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import notificationsService from '../services/notificationsService';
+import { notificationQueueService } from '../services/notificationQueueService';
 import { AuthenticatedRequest } from '../middlewares/auth';
+import { NotificationQueueEntry } from '../models/notificationQueueEntry';
 
 export const createNotification = async (req: AuthenticatedRequest, res: Response) => {
   try {
@@ -41,5 +43,22 @@ export const deleteNotification = async (req: AuthenticatedRequest, res: Respons
     }
     console.error('Error deleting notification:', error);
     res.status(500).json({ success: false, message: 'Failed to delete notification' });
+  }
+};
+
+export const createNotificationQueueEntry = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const notification = req.body as NotificationQueueEntry;
+
+    if (!notification || !notification.type) {
+      return res.status(400).json({ success: false, message: 'Missing required fields' });
+    }
+
+    await notificationQueueService.addToQueue(notification);
+
+    res.status(201).json({ success: true, message: 'Notification queue entry created successfully' });
+  } catch (error) {
+    console.error('Error creating notification queue entry:', error);
+    res.status(500).json({ success: false, message: 'Failed to create notification queue entry' });
   }
 };

@@ -1,0 +1,86 @@
+import { SendMessageCommand } from "@aws-sdk/client-sqs";
+import { SQSClient } from "@aws-sdk/client-sqs";
+import { MockLocalStorage, NotificationService, VentlyClient, VentlyEnvironments, VentlyPlatforms } from "vently-client";
+import config from "../config/config";
+import { EventCreatedNotification, NotificationQueueEntryTypes, VentlyNotificationActionType } from "../models/notificationQueueEntry";
+import { NotificationQueueEntry } from "../models/notificationQueueEntry";
+import { NewRsvpRequestNotification, RsvpRequestResponseNotification } from "../models/notificationQueueEntry";
+import notificationsService from "./notificationsService";
+import userService from "./userService";
+
+export class NotificationQueueService {
+
+    private sqsClient = new SQSClient({ region: config.awsRegion });
+
+    constructor() {
+        VentlyClient.initialize(VentlyPlatforms.ServerBackend, VentlyEnvironments.Development, new MockLocalStorage());
+    }
+
+    async processNotification(notification: NotificationQueueEntry) {
+        switch (notification.type) {
+            case NotificationQueueEntryTypes.NEW_RSVP_REQUEST:
+                this.processNewRsvpRequestNotification(notification.notification as NewRsvpRequestNotification);
+                break;
+            case NotificationQueueEntryTypes.EVENT_CREATED:
+                this.processEventCreatedNotification(notification.notification as EventCreatedNotification);
+                break;
+        }
+    }
+
+    async processNewRsvpRequestNotification(notification: NewRsvpRequestNotification) {
+        const event = await VentlyClient.Events.getEvent(notification.eventId);
+        if (!event) {
+            console.error(`Event ${notification.eventId} not found`);
+            return;
+        }
+
+        for (const host of event.hosts) {
+            if (host.isUser) {
+                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP_REQUEST, notification.userId, notification.eventId);
+            }
+        }
+    }
+
+    async processEventCreatedNotification(notification: EventCreatedNotification) {
+
+        const sent = [];
+
+        if (notification.creatorUserId) {
+            const followers = await VentlyClient.Users.getFollowers(notification.creatorUserId);
+            if (followers) {
+                for (const follower of followers) {
+                    notificationsService.createNotification(follower.uuid, `Someone you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.creatorUserId, notification.eventId);
+                    sent.push(follower.uuid)
+                }
+            }
+        }
+
+        if (notification.creatorOrganizationId) {
+            const followers = await VentlyClient.Organizations.getOrganizationFollowers(notification.creatorOrganizationId);
+            if (followers) {
+                for (const follower of followers) {
+                    if (!sent.includes(follower.uuid)) {
+                        notificationsService.createNotification(follower.uuid, `A community you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.creatorUserId, notification.eventId);
+                    }
+                }
+            }
+        }
+    }
+
+    async addToQueue(notification: NotificationQueueEntry) {
+        const queueUrl = config.sqs_arn;
+        const params = {
+            MessageBody: JSON.stringify(notification),
+            QueueUrl: queueUrl
+        };
+
+        try {
+            await this.sqsClient.send(new SendMessageCommand(params));
+        } catch (error) {
+            console.error('Error adding message to queue:', error);
+            throw new Error('Failed to add message to queue');
+        }
+    }
+}
+
+export const notificationQueueService = new NotificationQueueService();
