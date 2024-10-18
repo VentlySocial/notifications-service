@@ -2,6 +2,7 @@ import { SendMessageCommand } from "@aws-sdk/client-sqs";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import config from "../config/config";
 import { EventCreatedNotification, NotificationQueueEntryTypes, VentlyNotificationActionType } from "../models/notificationQueueEntry";
+import { UserRsvpNotification } from "../models/notificationQueueEntry";
 import { NotificationQueueEntry } from "../models/notificationQueueEntry";
 import { NewRsvpRequestNotification, RsvpRequestResponseNotification } from "../models/notificationQueueEntry";
 import notificationsService from "./notificationsService";
@@ -20,6 +21,23 @@ export class NotificationQueueService {
             case NotificationQueueEntryTypes.EVENT_CREATED:
                 this.processEventCreatedNotification(notification.notification as EventCreatedNotification);
                 break;
+            case NotificationQueueEntryTypes.USER_RSVP:
+                this.processUserRsvpNotification(notification.notification as UserRsvpNotification);
+                break;
+        }
+    }
+
+    async processUserRsvpNotification(notification: UserRsvpNotification) {
+        const event = await getEvent(notification.eventId)
+        if (!event) {
+            console.error(`Event ${notification.eventId} not found`);
+            return;
+        }
+
+        for (const host of event.hosts) {
+            if (host.isUser) {
+                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP, notification.userId, notification.eventId);
+            }
         }
     }
 
