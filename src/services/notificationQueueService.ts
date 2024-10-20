@@ -89,6 +89,7 @@ export class NotificationQueueService {
             MessageBody: JSON.stringify(notification),
             QueueUrl: queueUrl,
             MessageGroupId: crypto.randomUUID(),
+            MessageDeduplicationId: crypto.randomUUID()
         };
 
         try {
