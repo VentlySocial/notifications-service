@@ -9,6 +9,8 @@ import notificationsService from "./notificationsService";
 import userService from "./userService";
 import { getEvent, getEventFollowers } from "./eventsService";
 import { getOrganizationFollowers } from "./organizationService";
+import crypto from "crypto";
+
 export class NotificationQueueService {
 
     private sqsClient = new SQSClient({ region: config.awsRegion });
@@ -85,7 +87,8 @@ export class NotificationQueueService {
         const queueUrl = config.sqs_arn;
         const params = {
             MessageBody: JSON.stringify(notification),
-            QueueUrl: queueUrl
+            QueueUrl: queueUrl,
+            MessageGroupId: crypto.randomUUID(),
         };
 
         try {
