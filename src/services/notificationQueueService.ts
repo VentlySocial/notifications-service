@@ -32,7 +32,7 @@ export class NotificationQueueService {
 
         for (const host of event.hosts) {
             if (host.isUser) {
-                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP_REQUEST, notification.userId, notification.eventId);
+                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP_REQUEST, notification.eventId, notification.userId);
             }
         }
     }
@@ -45,7 +45,7 @@ export class NotificationQueueService {
             const followers = await userService.getUserFollowers(notification.creatorUserId);
             if (followers) {
                 for (const follower of followers) {
-                    notificationsService.createNotification(follower.uuid, `Someone you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.creatorUserId, notification.eventId);
+                    notificationsService.createNotification(follower.uuid, `Someone you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.eventId, notification.creatorUserId);
                     sent.push(follower.uuid)
                 }
             }
