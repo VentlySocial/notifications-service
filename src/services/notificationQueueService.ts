@@ -38,7 +38,7 @@ export class NotificationQueueService {
 
         for (const host of event.hosts) {
             if (host.isUser) {
-                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP, notification.userId, notification.eventId);
+                notificationsService.createNotification(host.uuid, `${notification.name} has RSVP'ed to ${event.name}`, VentlyNotificationActionType.NEW_RSVP, notification.userId, notification.eventId);
             }
         }
     }
