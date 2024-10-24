@@ -6,13 +6,14 @@ let sequelize: Sequelize;
 if (process.env.env === 'local') {
   sequelize = new Sequelize({
     dialect: "mysql",
-    host: 'notifications-instance-1.cfomiymsiz2p.us-west-2.rds.amazonaws.com',
+    host: 'localhost',
     port: 3306,
-    username: 'admin',
-    password: 'Sck>vKSkrHuhUga*2)fgC8<8Vhkw',
+    username: 'root',
+    password: 'root',
     database: 'notifications-service'
   });
 
+  sequelize.sync();
 }
 else {
   const rdsCredentials = JSON.parse(process.env.rds_credentials || '{}');
