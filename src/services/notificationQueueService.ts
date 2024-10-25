@@ -8,7 +8,7 @@ import { NewRsvpRequestNotification, RsvpRequestResponseNotification } from "../
 import notificationsService from "./notificationsService";
 import userService from "./userService";
 import { getEvent, getEventFollowers } from "./eventsService";
-import { getOrganizationFollowers } from "./organizationService";
+import { getOrganization, getOrganizationFollowers } from "./organizationService";
 import crypto from "crypto";
 
 export class NotificationQueueService {
@@ -18,33 +18,42 @@ export class NotificationQueueService {
     async processNotification(notification: NotificationQueueEntry) {
         switch (notification.type) {
             case NotificationQueueEntryTypes.NEW_RSVP_REQUEST:
-                this.processNewRsvpRequestNotification(notification.notification as NewRsvpRequestNotification);
+                await this.processNewRsvpRequestNotification(notification.notification as NewRsvpRequestNotification);
                 break;
             case NotificationQueueEntryTypes.EVENT_CREATED:
-                this.processEventCreatedNotification(notification.notification as EventCreatedNotification);
+                await this.processEventCreatedNotification(notification.notification as EventCreatedNotification);
                 break;
             case NotificationQueueEntryTypes.USER_RSVP:
-                this.processUserRsvpNotification(notification.notification as UserRsvpNotification);
+                await this.processUserRsvpNotification(notification.notification as UserRsvpNotification);
+                break;
+            case NotificationQueueEntryTypes.RSVP_REQUEST_RESPONSE:
+                await this.processRsvpRequestResponseNotification(notification.notification as RsvpRequestResponseNotification);
                 break;
         }
     }
 
     async processUserRsvpNotification(notification: UserRsvpNotification) {
-        const event = await getEvent(notification.eventId)
+        const event = await getEvent(notification.eventId);
         if (!event) {
             console.error(`Event ${notification.eventId} not found`);
             return;
         }
-
+        
         for (const host of event.hosts) {
             if (host.isUser) {
-                notificationsService.createNotification(host.uuid, `${notification.name} has RSVP'ed to ${event.name}`, VentlyNotificationActionType.NEW_RSVP, notification.userId, notification.eventId);
+                await notificationsService.createNotification(
+                    host.uuid,
+                    `${notification.name} has RSVP'ed to "${event.name}"`,
+                    VentlyNotificationActionType.NEW_RSVP,
+                    notification.eventId,
+                    notification.userId
+                );
             }
         }
     }
 
     async processNewRsvpRequestNotification(notification: NewRsvpRequestNotification) {
-        const event = await getEvent(notification.eventId)
+        const event = await getEvent(notification.eventId);
         if (!event) {
             console.error(`Event ${notification.eventId} not found`);
             return;
@@ -52,35 +61,77 @@ export class NotificationQueueService {
 
         for (const host of event.hosts) {
             if (host.isUser) {
-                notificationsService.createNotification(host.uuid, `${notification.name} has requested to RSVP to ${event.name}`, VentlyNotificationActionType.NEW_RSVP_REQUEST, notification.eventId, notification.userId);
+                await notificationsService.createNotification(
+                    host.uuid,
+                    `${notification.name} has requested to RSVP to "${event.name}"`,
+                    VentlyNotificationActionType.NEW_RSVP_REQUEST,
+                    notification.eventId,
+                    notification.userId
+                );
             }
         }
     }
 
     async processEventCreatedNotification(notification: EventCreatedNotification) {
-
-        const sent = [];
+        const sent = new Set<string>();
 
         if (notification.creatorUserId) {
             const followers = await userService.getUserFollowers(notification.creatorUserId);
-            if (followers) {
+            const creator = await userService.getUser(notification.creatorUserId);
+            if (followers && creator) {
                 for (const follower of followers) {
-                    notificationsService.createNotification(follower.uuid, `Someone you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.eventId, notification.creatorUserId);
-                    sent.push(follower.uuid)
+                    await notificationsService.createNotification(
+                        follower.uuid,
+                        `${creator.firstName} ${creator.lastName} created an event: "${notification.eventName}"`,
+                        VentlyNotificationActionType.FOLLOWER_EVENT_CREATED,
+                        notification.eventId,
+                        notification.creatorUserId
+                    );
+                    sent.add(follower.uuid);
                 }
             }
         }
 
         if (notification.creatorOrganizationId) {
             const followers = await getOrganizationFollowers(notification.creatorOrganizationId);
-            if (followers) {
+            const organization = await getOrganization(notification.creatorOrganizationId);
+            if (followers && organization) {
                 for (const follower of followers) {
-                    if (!sent.includes(follower.uuid)) {
-                        notificationsService.createNotification(follower.uuid, `A community you follow created an event: ${notification.eventName}`, VentlyNotificationActionType.FOLLOWER_EVENT_CREATED, notification.creatorUserId, notification.eventId);
+                    if (!sent.has(follower.uuid)) {
+                        await notificationsService.createNotification(
+                            follower.uuid,
+                            `${organization.name} created an event: "${notification.eventName}"`,
+                            VentlyNotificationActionType.FOLLOWER_EVENT_CREATED,
+                            notification.eventId,
+                            notification.creatorOrganizationId
+                        );
                     }
                 }
             }
         }
+    }
+
+    async processRsvpRequestResponseNotification(notification: RsvpRequestResponseNotification) {
+        const event = await getEvent(notification.eventId);
+        if (!event) {
+            console.error(`Event ${notification.eventId} not found`);
+            return;
+        }
+
+        const actionType = notification.response 
+            ? VentlyNotificationActionType.RSVP_REQUEST_ACCEPTED 
+            : VentlyNotificationActionType.RSVP_REQUEST_REJECTED;
+
+        const message = notification.response
+            ? `Your RSVP request for "${event.name}" has been accepted`
+            : `Your RSVP request for "${event.name}" has been rejected`;
+
+        await notificationsService.createNotification(
+            notification.userId,
+            message,
+            actionType,
+            notification.eventId
+        );
     }
 
     async addToQueue(notification: NotificationQueueEntry) {
