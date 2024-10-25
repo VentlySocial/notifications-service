@@ -1,3 +1,5 @@
+import crypto from 'crypto';
+
 export enum NotificationQueueEntryTypes {
     USER_RSVP = "USER_RSVP",
     EVENT_CREATED = "EVENT_CREATED",
@@ -12,8 +14,7 @@ export interface NotificationQueueEntry {
     notification: BaseNotification;
 }
 
-export interface BaseNotification {
-
+export class BaseNotification {
 }
 
 export interface UserRsvpNotification extends BaseNotification {
@@ -61,5 +62,6 @@ export enum VentlyNotificationActionType {
     EVENT_UPDATED = 6,
     FOLLOWER_EVENT_CREATED = 8,
     FOLLOWER_RSVP = 9,
-    GENERAL_MESSAGE = 10
+    GENERAL_MESSAGE = 10,
+    INVITE = 11
 }
