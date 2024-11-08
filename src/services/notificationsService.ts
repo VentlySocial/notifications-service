@@ -31,9 +31,9 @@ export class NotificationsService {
         return lastRead?.lastReadTimestamp || new Date(0);
     }
 
-    async deleteNotification(notificationId: string) {
+    async deleteNotification(notificationId: string, userId: string) {
         const notification = await Notification.findOne({
-            where: { uuid: notificationId },
+            where: { uuid: notificationId, userId },
         });
 
         if (!notification) {
@@ -41,18 +41,6 @@ export class NotificationsService {
         }
 
         await notification.destroy();
-    }
-
-    async doesNotificationBelongToUser(notificationId: string, userId: string) {
-        const notification = await Notification.findOne({
-            where: { uuid: notificationId },
-        });
-
-        if (!notification) {
-            return false;
-        }
-
-        return notification.userId === userId;
     }
 
     async createNotification(
