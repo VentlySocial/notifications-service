@@ -36,11 +36,9 @@ export class NotificationsService {
             where: { uuid: notificationId },
         });
 
-        if (!notification) {
-            throw new Error('Notification not found');
+        if (notification) {
+            await notification.destroy();
         }
-
-        await notification.destroy();
     }
 
     async deleteNotification(notificationId: string, userId: string) {
@@ -48,11 +46,9 @@ export class NotificationsService {
             where: { uuid: notificationId, userId },
         });
 
-        if (!notification) {
-            throw new Error('Notification not found');
+        if (notification) {
+            await notification.destroy();
         }
-
-        await notification.destroy();
     }
 
     async createNotification(
