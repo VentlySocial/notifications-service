@@ -31,6 +31,18 @@ export class NotificationsService {
         return lastRead?.lastReadTimestamp || new Date(0);
     }
 
+    async deleteNotificationInternal(notificationId: string) {
+        const notification = await Notification.findOne({
+            where: { uuid: notificationId },
+        });
+
+        if (!notification) {
+            throw new Error('Notification not found');
+        }
+
+        await notification.destroy();
+    }
+
     async deleteNotification(notificationId: string, userId: string) {
         const notification = await Notification.findOne({
             where: { uuid: notificationId, userId },
