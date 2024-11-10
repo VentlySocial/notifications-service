@@ -35,7 +35,7 @@ export const deleteNotification = async (req: AuthenticatedRequest, res: Respons
       return res.status(400).json({ success: false, message: 'Missing notification ID' });
     }
 
-    await notificationsService.deleteNotification(uuid);
+    await notificationsService.deleteNotificationInternal(uuid);
     res.status(200).json({ success: true, message: 'Notification deleted successfully' });
   } catch (error) {
     if (error instanceof Error && error.message === 'Notification not found') {

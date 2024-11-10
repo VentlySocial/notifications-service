@@ -31,28 +31,24 @@ export class NotificationsService {
         return lastRead?.lastReadTimestamp || new Date(0);
     }
 
-    async deleteNotification(notificationId: string) {
+    async deleteNotificationInternal(notificationId: string) {
         const notification = await Notification.findOne({
             where: { uuid: notificationId },
         });
 
-        if (!notification) {
-            throw new Error('Notification not found');
+        if (notification) {
+            await notification.destroy();
         }
-
-        await notification.destroy();
     }
 
-    async doesNotificationBelongToUser(notificationId: string, userId: string) {
+    async deleteNotification(notificationId: string, userId: string) {
         const notification = await Notification.findOne({
-            where: { uuid: notificationId },
+            where: { uuid: notificationId, userId },
         });
 
-        if (!notification) {
-            return false;
+        if (notification) {
+            await notification.destroy();
         }
-
-        return notification.userId === userId;
     }
 
     async createNotification(

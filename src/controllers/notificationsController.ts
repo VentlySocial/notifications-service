@@ -27,17 +27,9 @@ export const getNotifications = async (req: AuthenticatedRequest, res: Response)
 export const deleteNotification = async (req: AuthenticatedRequest, res: Response) => {
   try {
     const userId = req.user?.uuid;
-    const notificationId = req.params.notificationId;
+    const { notificationId } = req.params;
 
-
-
-    const doesNotificationBelongToUser = await notificationsService.doesNotificationBelongToUser(notificationId, userId!);
-
-    if (!doesNotificationBelongToUser) {
-      return res.status(403).json({ success: false, message: 'Notification does not belong to user' });
-    }
-
-    await notificationsService.deleteNotification(notificationId);
+    await notificationsService.deleteNotification(notificationId, userId!);
 
     res.status(200).json({ success: true, message: 'Notification deleted' });
   } catch (error) {

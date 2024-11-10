@@ -1,7 +1,7 @@
 import { SendMessageCommand } from "@aws-sdk/client-sqs";
 import { SQSClient } from "@aws-sdk/client-sqs";
 import config from "../config/config";
-import { EventCreatedNotification, NotificationQueueEntryTypes, VentlyNotificationActionType } from "../models/notificationQueueEntry";
+import { CohostInvitationNotification, EventCreatedNotification, NotificationQueueEntryTypes, parseNotification, VentlyNotificationActionType } from "../models/notificationQueueEntry";
 import { UserRsvpNotification } from "../models/notificationQueueEntry";
 import { NotificationQueueEntry } from "../models/notificationQueueEntry";
 import { NewRsvpRequestNotification, RsvpRequestResponseNotification } from "../models/notificationQueueEntry";
@@ -16,18 +16,22 @@ export class NotificationQueueService {
     private sqsClient = new SQSClient({ region: config.awsRegion });
 
     async processNotification(notification: NotificationQueueEntry) {
+
+
+        const parsedNotification = parseNotification(notification.type, notification.notification);
+    
         switch (notification.type) {
             case NotificationQueueEntryTypes.NEW_RSVP_REQUEST:
-                await this.processNewRsvpRequestNotification(notification.notification as NewRsvpRequestNotification);
+                await this.processNewRsvpRequestNotification(parsedNotification as NewRsvpRequestNotification);
                 break;
             case NotificationQueueEntryTypes.EVENT_CREATED:
-                await this.processEventCreatedNotification(notification.notification as EventCreatedNotification);
+                await this.processEventCreatedNotification(parsedNotification as EventCreatedNotification);
                 break;
             case NotificationQueueEntryTypes.USER_RSVP:
-                await this.processUserRsvpNotification(notification.notification as UserRsvpNotification);
+                await this.processUserRsvpNotification(parsedNotification as UserRsvpNotification);
                 break;
             case NotificationQueueEntryTypes.RSVP_REQUEST_RESPONSE:
-                await this.processRsvpRequestResponseNotification(notification.notification as RsvpRequestResponseNotification);
+                await this.processRsvpRequestResponseNotification(parsedNotification as RsvpRequestResponseNotification);
                 break;
         }
     }
@@ -136,11 +140,13 @@ export class NotificationQueueService {
 
     async addToQueue(notification: NotificationQueueEntry) {
         const queueUrl = config.sqs_arn;
+
+        const parsedNotification = parseNotification(notification.type, notification.notification);
         const params = {
             MessageBody: JSON.stringify(notification),
             QueueUrl: queueUrl,
             MessageGroupId: crypto.randomUUID(),
-            MessageDeduplicationId: crypto.randomUUID()
+            MessageDeduplicationId: parsedNotification.getDeduplicationId()
         };
 
         try {

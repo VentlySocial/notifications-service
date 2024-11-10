@@ -4,6 +4,7 @@ import systemAuthToken from '../utils/systemAuthToken';
 import { LRUCache } from 'lru-cache';
 import { User } from '../models/user';
 import { normalizePhoneNumber } from '../utils/phoneNumber';
+import { SimpleUser } from '../models/simpleUser';
 class UserService {
     private userCache: LRUCache<string, User>;
     private organizationsForUserCache: LRUCache<string, string[]>;
@@ -98,7 +99,7 @@ class UserService {
         }
     }
 
-    async getUserFollowers(uuid: string): Promise<User[]> {
+    async getUserFollowers(uuid: string): Promise<SimpleUser[]> {
         const response = await axios.get(`${services.userDataServiceUrl}/users/${uuid}/followers`, {
             headers: {
                 Authorization: `Bearer ` + systemAuthToken
