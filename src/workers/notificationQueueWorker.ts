@@ -18,6 +18,7 @@ async function deleteMessage(receiptHandle: string) {
   const deleteParams = {
     QueueUrl: config.sqs_arn,
     ReceiptHandle: receiptHandle,
+
   };
 
   try {
@@ -40,8 +41,8 @@ async function pollQueue() {
     
     if (data.Messages) {
       for (const message of data.Messages) {
-        await processMessage(message);
         await deleteMessage(message.ReceiptHandle!);
+        await processMessage(message);
       }
     }
   } catch (error) {
