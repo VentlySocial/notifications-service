@@ -57,7 +57,6 @@ export function parseNotification(type: NotificationQueueEntryTypes, json: any):
 }
 
 
-
 export interface NotificationQueueEntry {
     type: NotificationQueueEntryTypes;
     notification: BaseNotification;

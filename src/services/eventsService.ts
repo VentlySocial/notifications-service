@@ -12,6 +12,16 @@ export async function getEvent(eventId: string): Promise<Event> {
   }
 }
 
+export async function getEventRsvps(eventId: string): Promise<SimpleUser[]> {
+  try{
+    const response = await axios.get(`${process.env.EVENTS_SERVICE_URL}/events/${eventId}/rsvps`);
+    return response.data;
+  } catch(error) {
+    console.error(`Error fetching event rsvps for event ID ${eventId}:`, error);
+    throw new Error('Failed to fetch event rsvps');
+  }
+}
+
 export async function getEventFollowers(eventId: string): Promise<SimpleUser[]> {
   try {
     const response = await axios.get(`${process.env.EVENTS_SERVICE_URL}/events/${eventId}/followers`);
