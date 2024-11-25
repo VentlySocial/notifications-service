@@ -57,3 +57,5 @@ export function startNotificationQueueWorker() {
   console.log('Starting notification queue worker');
   pollQueue();
 }
+
+

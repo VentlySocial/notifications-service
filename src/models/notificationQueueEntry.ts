@@ -57,7 +57,6 @@ export function parseNotification(type: NotificationQueueEntryTypes, json: any):
 }
 
 
-
 export interface NotificationQueueEntry {
     type: NotificationQueueEntryTypes;
     notification: BaseNotification;
@@ -140,5 +139,6 @@ export enum VentlyNotificationActionType {
     FOLLOWER_RSVP = 9,
     GENERAL_MESSAGE = 10,
     INVITE = 11,
-    COHOST_INVITATION = 12
+    COHOST_INVITATION = 12,
+    OWNER_INVITATION = 13
 }
