@@ -34,7 +34,7 @@ export const queueSMSMessagesForEvent = async (req: AuthenticatedRequest, res: R
 export const sendMessage = async (req: AuthenticatedRequest, res: Response) => {
   const {uuid, message} = req.body
   try {
-    const consent =await smsConsentService.getConsent(uuid)
+    const consent = await smsConsentService.getConsent(uuid)
     if(consent) {
       const user =await userService.getUser(uuid)
       send(user.phoneNumber, message)
