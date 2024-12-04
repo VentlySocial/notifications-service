@@ -14,6 +14,9 @@ export class SMSQueueService {
     private sqsClient = new SQSClient({ region: config.awsRegion });
 
     async processNotification(notification: SMSQueueEntry) {
+
+        console.log("PROCESSING SMS QUEUE ENTRY", notification)
+
         const rsvps = await getEventRsvps(notification.eventId)
         for(let i = 0; i< rsvps.length;i++) {
             try {
@@ -29,6 +32,9 @@ export class SMSQueueService {
     }
 
     async addToQueue(notification: SMSQueueEntry) {
+
+        console.log("ADDING TO SMS QUEUE", notification)
+
         const queueUrl = config.sms_sqs_arn;
         
         const params = {

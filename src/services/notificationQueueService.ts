@@ -17,6 +17,7 @@ export class NotificationQueueService {
 
     async processNotification(notification: NotificationQueueEntry) {
 
+        console.log("INCOMING NOTIFICATION QUEUE ENTRY", notification)
 
         const parsedNotification = parseNotification(notification.type, notification.notification);
     
@@ -84,14 +85,16 @@ export class NotificationQueueService {
             const creator = await userService.getUser(notification.creatorUserId);
             if (followers && creator) {
                 for (const follower of followers) {
-                    await notificationsService.createNotification(
+                    if (follower && follower.uuid) {
+                        await notificationsService.createNotification(
                         follower.uuid,
                         `${creator.firstName} ${creator.lastName} created an event: "${notification.eventName}"`,
                         VentlyNotificationActionType.FOLLOWER_EVENT_CREATED,
                         notification.eventId,
-                        notification.creatorUserId
-                    );
-                    sent.add(follower.uuid);
+                            notification.creatorUserId
+                        );
+                        sent.add(follower.uuid);
+                    }
                 }
             }
         }
@@ -139,6 +142,9 @@ export class NotificationQueueService {
     }
 
     async addToQueue(notification: NotificationQueueEntry) {
+
+        console.log("ADDING TO NOTIFICATION QUEUE", notification)
+
         const queueUrl = config.sqs_arn;
 
         const parsedNotification = parseNotification(notification.type, notification.notification);

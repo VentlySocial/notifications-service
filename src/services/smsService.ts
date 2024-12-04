@@ -5,6 +5,7 @@ import { normalizePhoneNumber } from '../utils/phoneNumber';
 const client = twilio(twilio_sid, twilio_secret, { accountSid: twilio_account_sid });
 
 export const sendVerificationCode = async (to: string, code: string) => {
+  console.log("SENDING VERIFICATION CODE", to, code)
   try {
 
     const normalizedPhoneNumber = normalizePhoneNumber(to);
@@ -21,6 +22,7 @@ export const sendVerificationCode = async (to: string, code: string) => {
 };
 
 export const sendMessage = async (to:string, message: string) => {
+  console.log("SENDING MESSAGE", to, message)
   try {
     const normalizedPhoneNumber = normalizePhoneNumber(to);
 

@@ -6,6 +6,7 @@ import { notificationQueueService } from "../services/notificationQueueService";
 const sqsClient = new SQSClient({ region: config.awsRegion });
 
 async function processMessage(message: any) {
+  console.log("PROCESSING NOTIFICATION QUEUE ENTRY", message)
   try {
     const body = JSON.parse(message.Body);
     await notificationQueueService.processNotification(body);

@@ -7,6 +7,7 @@ import { smsQueueService } from "../services/smsQueueService";
 const sqsClient = new SQSClient({ region: config.awsRegion });
 
 async function processMessage(message: any) {
+  console.log("PROCESSING SMS QUEUE ENTRY", message)
   try {
     const body = JSON.parse(message.Body);
     await smsQueueService.processNotification(body);
@@ -16,6 +17,7 @@ async function processMessage(message: any) {
 }
 
 async function deleteMessage(receiptHandle: string) {
+
   const deleteParams = {
     QueueUrl: config.sqs_arn,
     ReceiptHandle: receiptHandle,
@@ -42,6 +44,7 @@ async function pollQueue() {
     
     if (data.Messages) {
       for (const message of data.Messages) {
+        console.log("PROCESSING SMS QUEUE MESSAGE", message)
         await deleteMessage(message.ReceiptHandle!);
         await processMessage(message);
       }
@@ -55,7 +58,7 @@ async function pollQueue() {
 }
 
 export function startSMSQueueWorker() {
-  console.log('Starting notification queue worker');
+  console.log('Starting sms queue worker');
   pollQueue();
 }
 
