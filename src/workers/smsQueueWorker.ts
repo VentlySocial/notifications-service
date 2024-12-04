@@ -19,7 +19,7 @@ async function processMessage(message: any) {
 async function deleteMessage(receiptHandle: string) {
 
   const deleteParams = {
-    QueueUrl: config.sqs_arn,
+    QueueUrl: config.sms_sqs_arn,
     ReceiptHandle: receiptHandle,
 
   };
